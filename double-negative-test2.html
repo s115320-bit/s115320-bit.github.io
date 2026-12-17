@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>logic-lab / double-negation-test</title>
+  <style>
+    :root {
+      --bg: #f2f7f3;
+      --surface: #ffffff;
+      --surface-subtle: #e9f2eb;
+      --border: #cfe0d2;
+      --text: #1f3326;
+      --text-muted: #52705b;
+      --primary: #2f855a;
+      --primary-hover: #276749;
+      --primary-soft: #e6f4ea;
+      --danger-soft: #fbeaea;
+      --danger-border: #e6b8b8;
+      --danger-text: #8a2c2c;
+      --shadow: 0 1px 3px rgba(31, 51, 38, 0.06);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* GitHub Style Header */
+    .gh-header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px 0;
+    }
+
+    .gh-header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .gh-repo-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      color: var(--text-muted);
+    }
+
+    .gh-repo-title svg {
+      width: 18px;
+      height: 18px;
+      fill: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .gh-repo-title strong {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .gh-badge {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      margin-left: 4px;
+    }
+
+    .gh-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .gh-tab {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .gh-tab:hover {
+      color: var(--text);
+    }
+
+    .gh-tab.active {
+      color: var(--text);
+      font-weight: 600;
+      border-bottom-color: var(--primary);
+    }
+
+    .gh-counter {
+      background-color: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 760px;
+      width: 100%;
+      margin: 36px auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px 32px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: #fafdfb;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(47, 133, 90, 0.15);
+      background-color: #fff;
+    }
+
+    .error-msg {
+      color: var(--danger-text);
+      font-size: 0.85rem;
+      margin-top: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--surface-subtle);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-danger-outline {
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+      background-color: var(--danger-soft);
+    }
+
+    .btn-danger-outline:hover {
+      background-color: #f6dada;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .mode-btn {
+      padding: 22px 16px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      flex-direction: column;
+      background-color: #fafdfb;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .mode-btn span {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Quiz Area */
+    .quiz-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background-color: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background-color: var(--primary);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .question-text {
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: 1.7;
+      margin-bottom: 32px;
+      color: var(--text);
+      min-height: 84px;
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .answer-btn {
+      padding: 18px 20px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: #fafdfb;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .answer-btn:hover {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .hint-text {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 20px;
+    }
+
+    /* Result Summary */
+    .result-box {
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin: 20px 0 24px;
+      text-align: center;
+    }
+
+    .result-time {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0;
+    }
+
+    .result-meta {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .save-prompt {
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    .save-prompt p {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .save-prompt .btn-group {
+      justify-content: center;
+    }
+
+    /* Records Table */
+    .records-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: var(--surface-subtle);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .notice {
+      background-color: var(--primary-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 24px 18px;
+      }
+      .mode-grid, .answer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GitHub Style Header -->
+  <header class="gh-header">
+    <div class="gh-header-inner">
+      <div class="gh-repo-title">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"></path>
+        </svg>
+        <span>logic-lab</span> / <strong>double-negation-test</strong>
+        <span class="gh-badge">Public</span>
+      </div>
+      <nav class="gh-tabs" aria-label="主要導覽">
+        <button class="gh-tab active" id="tab-quiz" type="button">測驗</button>
+        <button class="gh-tab" id="tab-records" type="button">
+          紀錄 <span class="gh-counter" id="records-count">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 測驗分頁 -->
+    <section id="view-quiz">
+      <!-- 1. 輸入姓名畫面 -->
+      <div class="card" id="screen-name">
+        <h1>理解速度測驗</h1>
+        <p class="subtitle">本測驗包含雙重否定與條件邏輯題目，將精準紀錄您的作答總耗時（至毫秒）。相同姓名再次測驗時不會重複出題。</p>
+        <form id="name-form" novalidate>
+          <div class="form-group">
+            <label for="player-name">請輸入您的姓名</label>
+            <input type="text" id="player-name" placeholder="例如：小明" autocomplete="off" />
+            <div class="error-msg hidden" id="name-error">請先輸入姓名再繼續。</div>
+          </div>
+          <button type="submit" class="btn btn-primary">確認送出</button>
+        </form>
+      </div>
+
+      <!-- 2. 預備畫面 -->
+      <div class="card hidden" id="screen-ready">
+        <h2>歡迎，<span id="display-name"></span></h2>
+        <p class="subtitle">請選擇本次測驗題數。點擊後將立即開始並計時（測驗過程中不會顯示計時器）。</p>
+        <div class="notice hidden" id="pool-notice"></div>
+        <div class="mode-grid">
+          <button type="button" class="mode-btn" data-count="10">
+            10 題
+            <span>快速測驗</span>
+          </button>
+          <button type="button" class="mode-btn" data-count="20">
+            20 題
+            <span>標準測驗</span>
+          </button>
+          <button type="button" class="mode-btn" data-count="30">
+            30 題
+            <span>進階測驗</span>
+          </button>
+        </div>
+        <div class="btn-group" style="margin-top: 24px;">
+          <button type="button" class="btn" id="btn-change-name">更換姓名</button>
+        </div>
+      </div>
+
+      <!-- 3. 測驗進行畫面（無計時器、無即時評分） -->
+      <div class="card hidden" id="screen-testing">
+        <div class="quiz-progress">
+          <span>作答者：<strong id="testing-player"></strong></span>
+          <span id="question-counter">1 / 10</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="question-text" id="question-text"></div>
+        <div class="answer-grid">
+          <button type="button" class="answer-btn" id="btn-ans-a"></button>
+          <button type="button" class="answer-btn" id="btn-ans-b"></button>
+        </div>
+        <div class="hint-text">鍵盤快速作答：按 ← 或 A 選擇左側，按 → 或 D 選擇右側</div>
+      </div>
+
+      <!-- 4. 測驗結束畫面 -->
+      <div class="card hidden" id="screen-result">
+        <h2>測驗完成</h2>
+        <p class="subtitle">已結束計時，本次測驗不做評分。</p>
+        <div class="result-box">
+          <div class="result-meta">玩家姓名：<strong id="result-name"></strong> ｜ 完成題數：<strong id="result-count"></strong> 題</div>
+          <div class="result-time" id="result-time">0.000 秒</div>
+          <div class="result-meta" id="result-ms">（共 0 毫秒）</div>
+        </div>
+        <div class="save-prompt">
+          <p id="save-question">是否紀錄成績？</p>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btn-save-yes">是</button>
+            <button type="button" class="btn btn-danger-outline" id="btn-save-no">否</button>
+            <button type="button" class="btn" id="btn-play-again-result">再玩一次</button>
+          </div>
+          <p class="subtitle hidden" id="discard-notice" style="margin-top: 14px; margin-bottom: 0;">已撤銷本次測驗資料。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 紀錄分頁 -->
+    <section id="view-records" class="hidden">
+      <div class="card">
+        <div class="records-top">
+          <div>
+            <h2>測驗紀錄</h2>
+            <p class="subtitle" style="margin-bottom: 0;">紀錄會永久保存於您的瀏覽器中。</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-play-again-top">再玩一次</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>玩家名稱</th>
+                <th>題數</th>
+                <th>測驗時間（秒 / 毫秒）</th>
+                <th>紀錄時間</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state hidden" id="records-empty">目前尚無任何測驗紀錄。</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 100 題不重複且難度相近的雙重否定／條件推理題庫
+    const QUESTION_BANK = [
+      { id: 1, q: "小明不是不喜歡蘋果，但他今天沒有買紅色水果。請問他今天買了蘋果嗎？", opt: ["有", "沒有"] },
+      { id: 2, q: "小華並非不想去看電影，但今晚戲院沒有營業。請問他今晚看了電影嗎？", opt: ["有", "沒有"] },
+      { id: 3, q: "小美不是不愛喝咖啡，但她今天沒有碰任何含咖啡因的飲料。請問她今天喝了咖啡嗎？", opt: ["有", "沒有"] },
+      { id: 4, q: "大偉並非不敢游泳，但他今天忘記帶泳褲不能下水。請問他今天游泳了嗎？", opt: ["有", "沒有"] },
+      { id: 5, q: "阿傑不是不會騎車，但他今天整天都搭公車出門。請問他今天騎車了嗎？", opt: ["有", "沒有"] },
+      { id: 6, q: "小芳並非不討厭下雨，但今天室外完全沒有落下任何一滴水。請問今天下雨了嗎？", opt: ["有", "沒有"] },
+      { id: 7, q: "阿志不是不打算運動，但他今天下班後就直接回家睡覺了。請問他今天運動了嗎？", opt: ["有", "沒有"] },
+      { id: 8, q: "小婷並非不喜歡吃甜食，但醫生規定她今天不能吃任何含糖的食物。請問她今天吃蛋糕了嗎？", opt: ["有", "沒有"] },
+      { id: 9, q: "建宏不是沒有帶傘，但他今天走在有屋頂的走廊上沒有撐開。請問他今天撐傘了嗎？", opt: ["有", "沒有"] },
+      { id: 10, q: "雅雯並非不想養狗，但她租的房子嚴格禁止飼養寵物。請問她目前有養狗嗎？", opt: ["有", "沒有"] },
+      { id: 11, q: "家豪不是不愛吃牛肉麵，但他這個月開始改吃全素。請問他這個月吃了牛肉麵嗎？", opt: ["有", "沒有"] },
+      { id: 12, q: "怡君並非不會彈鋼琴，但這間教室裡只有吉他沒有鍵盤樂器。請問她在這間教室彈鋼琴了嗎？", opt: ["有", "沒有"] },
+      { id: 13, q: "承翰不是不想早起，但他的鬧鐘今天沒響而睡過頭了。請問他今天早起了嗎？", opt: ["有", "沒有"] },
+      { id: 14, q: "郁婷並非不喜歡旅行，但她今年沒有請過任何一天假。請問她今年出國旅行了嗎？", opt: ["有", "沒有"] },
+      { id: 15, q: "冠宇不是不能吃辣，但他今天點了一碗完全不加辣的清湯麵。請問他今天吃辣了嗎？", opt: ["有", "沒有"] },
+      { id: 16, q: "詩涵並非不想參加派對，但她今晚必須留在公司加班。請問她今晚參加派對了嗎？", opt: ["有", "沒有"] },
+      { id: 17, q: "宇軒不是不懂英文，但這份文件全是用日文寫的。請問他需要靠英文翻譯才能看懂嗎？", opt: ["需要", "不需要"] },
+      { id: 18, q: "佳穎並非不喜歡看書，但她今天一整天都沒有翻開任何一本書。請問她今天看書了嗎？", opt: ["有", "沒有"] },
+      { id: 19, q: "柏翰不是沒有買票，但他今天錯過了最後一班火車。請問他搭上那班火車了嗎？", opt: ["有", "沒有"] },
+      { id: 20, q: "佩珊並非不想要新手機，但她的預算只夠買耳機。請問她今天買了新手機嗎？", opt: ["有", "沒有"] },
+      { id: 21, q: "俊傑不是不會煮飯，但他今天三餐都是買外送吃的。請問他今天自己煮飯了嗎？", opt: ["有", "沒有"] },
+      { id: 22, q: "思妤並非不愛唱歌，但她今天喉嚨發炎發不出聲音。請問她今天唱歌了嗎？", opt: ["有", "沒有"] },
+      { id: 23, q: "子豪不是不喜歡貓咪，但他對所有毛茸茸的動物都嚴重過敏。請問他適合抱貓嗎？", opt: ["適合", "不適合"] },
+      { id: 24, q: "欣怡並非沒有寫作業，但她把作業本忘在家裡桌上。請問她今天交作業了嗎？", opt: ["有", "沒有"] },
+      { id: 25, q: "韋廷不是不願意幫忙，但他今天人剛好在國外旅遊。請問他能親自到場搬家嗎？", opt: ["能", "不能"] },
+      { id: 26, q: "品妤並非不喜歡藍色，但她今天只穿了一件全白的洋裝。請問她今天穿藍色衣服了嗎？", opt: ["有", "沒有"] },
+      { id: 27, q: "佑霖不是不能喝酒，但他今天開車前來聚會。請問他今晚應該喝酒嗎？", opt: ["應該", "不應該"] },
+      { id: 28, q: "采潔並非不愛吃水果，但冰箱裡今天連一顆水果都沒有。請問她今天從冰箱拿出水果吃了嗎？", opt: ["有", "沒有"] },
+      { id: 29, q: "宥廷不是不想買外套，但店裡已經沒有他的尺寸了。請問他買到那件外套了嗎？", opt: ["有", "沒有"] },
+      { id: 30, q: "映彤並非不記得生日，但她在外地工作無法趕回來慶生。請問她到現場慶生了嗎？", opt: ["有", "沒有"] },
+      { id: 31, q: "哲瑋不是不愛打籃球，但他的腳踝昨天扭傷不能跑跳。請問他今天適合打籃球嗎？", opt: ["適合", "不適合"] },
+      { id: 32, q: "巧雯並非沒有存款，但她今天出門沒帶錢包和手機。請問她現在能付現買飲料嗎？", opt: ["能", "不能"] },
+      { id: 33, q: "宗翰不是不喜歡海邊，但今天發布了颱風警報禁止戲水。請問他今天去海邊戲水了嗎？", opt: ["有", "沒有"] },
+      { id: 34, q: "心怡並非不會畫畫，但她今天沒有帶任何畫筆出門。請問她今天在公園寫生了嗎？", opt: ["有", "沒有"] },
+      { id: 35, q: "睿哲不是不愛吃拉麵，但那間拉麵店今天公休沒開。請問他今天吃到那間拉麵了嗎？", opt: ["有", "沒有"] },
+      { id: 36, q: "昀臻並非不想睡午覺，但中午會議一直開到下午兩點。請問她今天睡到午覺了嗎？", opt: ["有", "沒有"] },
+      { id: 37, q: "聖凱不是沒有鑰匙，但他今天走的是完全不需開門的後門通道。請問他今天用鑰匙開門了嗎？", opt: ["有", "沒有"] },
+      { id: 38, q: "語彤並非不喜歡巧克力，但這盒餅乾裡完全不含可可成分。請問這盒餅乾是巧克力口味嗎？", opt: ["是", "不是"] },
+      { id: 39, q: "翔宇不是不懂電腦，但他今天沒帶充電器導致電腦關機。請問他現在能用那台電腦嗎？", opt: ["能", "不能"] },
+      { id: 40, q: "婉婷並非不愛喝茶，但這間咖啡廳只賣黑咖啡和水。請問她在這間店點到綠茶了嗎？", opt: ["有", "沒有"] },
+      { id: 41, q: "明哲不是不想去爬山，但山路因為土石流封閉了。請問他今天去爬那座山了嗎？", opt: ["有", "沒有"] },
+      { id: 42, q: "靜雯並非沒有駕照，但她今天出門沒有開車而是走路。請問她今天開車了嗎？", opt: ["有", "沒有"] },
+      { id: 43, q: "致遠不是不喜歡拍照，但他的相機記憶卡昨天壞了。請問他今天用那台相機存了照片嗎？", opt: ["有", "沒有"] },
+      { id: 44, q: "佩均並非不想學法文，但她這學期已經選滿了所有課程。請問她這學期選修法文了嗎？", opt: ["有", "沒有"] },
+      { id: 45, q: "彥廷不是不愛吃漢堡，但他今天整天只喝了兩杯豆漿。請問他今天吃了漢堡嗎？", opt: ["有", "沒有"] },
+      { id: 46, q: "柔安並非不能熬夜，但她今晚九點就上床睡覺了。請問她今晚熬夜了嗎？", opt: ["有", "沒有"] },
+      { id: 47, q: "俊宇不是沒有時間，但他今天完全不想出門見任何人。請問他今天去參加聚餐了嗎？", opt: ["有", "沒有"] },
+      { id: 48, q: "雅筑並非不愛逛夜市，但今晚下起大暴雨導致攤販全收了。請問她今晚逛到夜市了嗎？", opt: ["有", "沒有"] },
+      { id: 49, q: "冠霖不是不會折紙，但他今天手邊只有一塊木頭沒有紙。請問他今天折了紙鶴嗎？", opt: ["有", "沒有"] },
+      { id: 50, q: "書涵並非不想看展覽，但美術館每週一固定休館。請問她週一去有看到展覽嗎？", opt: ["有", "沒有"] },
+      { id: 51, q: "承恩不是不喜歡音樂，但他今天把耳機忘在辦公室了。請問他在捷運上有用耳機聽歌嗎？", opt: ["有", "沒有"] },
+      { id: 52, q: "宜蓁並非沒有準備，但面試突然改到下個月舉行。請問她今天完成面試了嗎？", opt: ["有", "沒有"] },
+      { id: 53, q: "宇翔不是不能吃海鮮，但他今天點了一份素食便當。請問他這餐吃到蝦子了嗎？", opt: ["有", "沒有"] },
+      { id: 54, q: "姿吟並非不愛吃冰，但外面的氣溫只有十度而且她感冒了。請問她今天吃了冰淇淋嗎？", opt: ["有", "沒有"] },
+      { id: 55, q: "泓毅不是沒有買書，但他買的書目前還沒寄送到超商。請問他今天已經拿到那本書了嗎？", opt: ["有", "沒有"] },
+      { id: 56, q: "育慈並非不想打電話，但她的手機今天剛好停話了。請問她能用手機撥出電話嗎？", opt: ["能", "不能"] },
+      { id: 57, q: "智豪不是不愛吃草莓，但現在是盛夏市場沒有賣草莓。請問他今天在市場買到草莓了嗎？", opt: ["有", "沒有"] },
+      { id: 58, q: "佳玲並非不會寫程式，但她今天的工作只需要搬運紙箱。請問她今天有寫程式嗎？", opt: ["有", "沒有"] },
+      { id: 59, q: "柏宇不是不想參加比賽，但報名時間已經在昨天截止了。請問他今天能完成報名嗎？", opt: ["能", "不能"] },
+      { id: 60, q: "惠雯並非不喜歡花，但她家陽台完全沒有陽光照不到。請問那裡適合種向日葵嗎？", opt: ["適合", "不適合"] },
+      { id: 61, q: "建宇不是沒有帶筆，但他今天使用的是完全無紙的平板測驗。請問他今天有用筆寫字嗎？", opt: ["有", "沒有"] },
+      { id: 62, q: "淑芬並非不愛喝牛奶，但她對乳糖嚴重不耐受。請問她喝鮮奶後會不會舒服？", opt: ["會", "不會"] },
+      { id: 63, q: "維倫不是不能騎單車，但他的腳踏車輪胎昨天破了。請問他今天騎那台車上學了嗎？", opt: ["有", "沒有"] },
+      { id: 64, q: "曉萍並非不想去圖書館，但圖書館今天進行整修不開放。請問她今天進到圖書館了嗎？", opt: ["有", "沒有"] },
+      { id: 65, q: "志偉不是不愛吃炸物，但他這週正在嚴格執行減脂餐。請問他這週吃了炸雞嗎？", opt: ["有", "沒有"] },
+      { id: 66, q: "麗華並非沒有收到信，但她還沒打開信箱查看。請問她已經知道信的內容了嗎？", opt: ["知道", "不知道"] },
+      { id: 67, q: "宏偉不是不喜歡跑步，但外面的空氣品質今天達到紫爆等級。請問他今天去室外慢跑了嗎？", opt: ["有", "沒有"] },
+      { id: 68, q: "芳儀並非不會做蛋糕，但她家沒有烤箱也沒有電鍋。請問她在家能烤出海綿蛋糕嗎？", opt: ["能", "不能"] },
+      { id: 69, q: "俊宏不是不想買機票，但這個航班的座位已經全部賣光了。請問他買到這個航班的機票了嗎？", opt: ["有", "沒有"] },
+      { id: 70, q: "美玲並非不愛看漫畫，但她今天整天都在準備明天的考試。請問她今天看漫畫了嗎？", opt: ["有", "沒有"] },
+      { id: 71, q: "國華不是沒有電腦，但這份表單規定只能用手機掃碼填寫。請問他能用電腦填寫嗎？", opt: ["能", "不能"] },
+      { id: 72, q: "秀英並非不喜歡綠色，但她今天買的椅子是純黑色的。請問她今天買了綠色椅子嗎？", opt: ["有", "沒有"] },
+      { id: 73, q: "文傑不是不能出門，但他今天選擇整天待在家裡看劇。請問他今天出門了嗎？", opt: ["有", "沒有"] },
+      { id: 74, q: "秋萍並非不愛喝湯，但午餐只有乾拌麵沒有附湯。請問她午餐喝到湯了嗎？", opt: ["有", "沒有"] },
+      { id: 75, q: "家明不是沒有零錢，但這台販賣機只接受悠遊卡付款。請問他能投硬幣買飲料嗎？", opt: ["能", "不能"] },
+      { id: 76, q: "鳳儀並非不想看夜景，但山上今天濃霧瀰漫什麼都看不到。請問她今晚看到夜景了嗎？", opt: ["有", "沒有"] },
+      { id: 77, q: "志強不是不愛吃西瓜，但這家水果行今天只賣香蕉。請問他在這家店買到西瓜了嗎？", opt: ["有", "沒有"] },
+      { id: 78, q: "佩君並非不會搭捷運，但她今天全程都搭計程車。請問她今天搭捷運了嗎？", opt: ["有", "沒有"] },
+      { id: 79, q: "明輝不是不想吃早餐，但他今天一路睡到中午十二點。請問他今天吃早餐了嗎？", opt: ["有", "沒有"] },
+      { id: 80, q: "素珠並非沒有眼鏡，但她今天出門戴的是隱形眼鏡。請問她今天戴框架眼鏡了嗎？", opt: ["有", "沒有"] },
+      { id: 81, q: "建忠不是不能吃蒜頭，但他今天點了一道完全無蒜的清蒸魚。請問這道魚有加蒜頭嗎？", opt: ["有", "沒有"] },
+      { id: 82, q: "惠如並非不喜歡冬天，但她今天穿著短袖短褲開著冷氣。請問現在氣溫很低嗎？", opt: ["是", "不是"] },
+      { id: 83, q: "世昌不是沒有訂位，但他今天臨時有事取消了預約。請問他今晚去那間餐廳用餐了嗎？", opt: ["有", "沒有"] },
+      { id: 84, q: "雅琴並非不愛寫字，但她今天只有打字沒有碰過筆。請問她今天用手寫字了嗎？", opt: ["有", "沒有"] },
+      { id: 85, q: "德勝不是不想洗衣服，但洗衣機今天剛好故障送修了。請問他今天用洗衣機洗衣服了嗎？", opt: ["有", "沒有"] },
+      { id: 86, q: "春美並非沒有收到通知，但她以為活動是下週才開始。請問她今天出席活動了嗎？", opt: ["有", "沒有"] },
+      { id: 87, q: "正雄不是不能走樓梯，但他今天上下樓都搭乘電梯。請問他今天走樓梯了嗎？", opt: ["有", "沒有"] },
+      { id: 88, q: "金枝並非不愛喝水，但她今天從早到晚都只喝汽水。請問她今天喝白開水了嗎？", opt: ["有", "沒有"] },
+      { id: 89, q: "榮宗不是沒有買禮物，但他把禮物寄錯地址了。請問朋友今天收到他的禮物了嗎？", opt: ["有", "沒有"] },
+      { id: 90, q: "玉蘭並非不想換眼鏡，但眼鏡行今天盤點暫停營業。請問她今天在眼鏡行配好眼鏡了嗎？", opt: ["有", "沒有"] },
+      { id: 91, q: "瑞祥不是不愛吃花生，但這包餅乾標示完全無堅果成分。請問這包餅乾含花生嗎？", opt: ["有", "沒有"] },
+      { id: 92, q: "慧敏並非沒有看地圖，但她還是走反了方向。請問她順利到達目的地了嗎？", opt: ["有", "沒有"] },
+      { id: 93, q: "振華不是不能進圖書館，但他今天沒有帶學生證被擋在門外。請問他今天進去圖書館了嗎？", opt: ["有", "沒有"] },
+      { id: 94, q: "美琪並非不愛看棒球，但今晚的比賽因為下雨延賽了。請問她今晚看到比賽了嗎？", opt: ["有", "沒有"] },
+      { id: 95, q: "國強不是沒有參加社團，但這個學期他沒有出席任何一次社課。請問他這學期去過社課嗎？", opt: ["有", "沒有"] },
+      { id: 96, q: "素貞並非不想去散步，但她今天在家陪孫子玩了一整天。請問她今天出門散步了嗎？", opt: ["有", "沒有"] },
+      { id: 97, q: "添財不是不愛吃玉米，但這鍋湯裡只有紅蘿蔔和馬鈴薯。請問這鍋湯裡有玉米嗎？", opt: ["有", "沒有"] },
+      { id: 98, q: "碧玉並非沒有帶錢，但她只想用信用卡結帳而店家只收現金。請問她買到東西了嗎？", opt: ["有", "沒有"] },
+      { id: 99, q: "順發不是不能看手機，但他為了專心開會把手機關機放包包。請問他開會時滑手機了嗎？", opt: ["有", "沒有"] },
+      { id: 100, q: "月娥並非不喜歡陽光，但這間地下室完全沒有對外窗戶。請問這間地下室看得到陽光嗎？", opt: ["有", "沒有"] }
+    ];
+
+    const STORAGE_RECORDS = "dn_quiz_records_v1";
+    const STORAGE_SEEN = "dn_seen_questions_v1";
+
+    // State
+    let currentPlayer = "";
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let startTime = 0;
+    let elapsedMs = 0;
+    let pendingResult = null;
+    let isTesting = false;
+
+    // Elements
+    const tabQuiz = document.getElementById("tab-quiz");
+    const tabRecords = document.getElementById("tab-records");
+    const viewQuiz = document.getElementById("view-quiz");
+    const viewRecords = document.getElementById("view-records");
+    const recordsCount = document.getElementById("records-count");
+
+    const screenName = document.getElementById("screen-name");
+    const screenReady = document.getElementById("screen-ready");
+    const screenTesting = document.getElementById("screen-testing");
+    const screenResult = document.getElementById("screen-result");
+
+    const nameForm = document.getElementById("name-form");
+    const playerNameInput = document.getElementById("player-name");
+    const nameError = document.getElementById("name-error");
+    const displayName = document.getElementById("display-name");
+    const poolNotice = document.getElementById("pool-notice");
+
+    const testingPlayer = document.getElementById("testing-player");
+    const questionCounter = document.getElementById("question-counter");
+    const progressBar = document.getElementById("progress-bar");
+    const questionText = document.getElementById("question-text");
+    const btnAnsA = document.getElementById("btn-ans-a");
+    const btnAnsB = document.getElementById("btn-ans-b");
+
+    const resultName = document.getElementById("result-name");
+    const resultCount = document.getElementById("result-count");
+    const resultTime = document.getElementById("result-time");
+    const resultMs = document.getElementById("result-ms");
+    const btnSaveYes = document.getElementById("btn-save-yes");
+    const btnSaveNo = document.getElementById("btn-save-no");
+    const btnPlayAgainResult = document.getElementById("btn-play-again-result");
+    const btnPlayAgainTop = document.getElementById("btn-play-again-top");
+    const discardNotice = document.getElementById("discard-notice");
+    const saveQuestion = document.getElementById("save-question");
+
+    const recordsTbody = document.getElementById("records-tbody");
+    const recordsEmpty = document.getElementById("records-empty");
+
+    // Helpers
+    function loadRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_RECORDS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecords(list) {
+      localStorage.setItem(STORAGE_RECORDS, JSON.stringify(list));
+    }
+
+    function loadSeenMap() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_SEEN)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSeenMap(map) {
+      localStorage.setItem(STORAGE_SEEN, JSON.stringify(map));
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showTab(tab) {
+      if (tab === "quiz") {
+        tabQuiz.classList.add("active");
+        tabRecords.classList.remove("active");
+        viewQuiz.classList.remove("hidden");
+        viewRecords.classList.add("hidden");
+      } else {
+        tabRecords.classList.add("active");
+        tabQuiz.classList.remove("active");
+        viewRecords.classList.remove("hidden");
+        viewQuiz.classList.add("hidden");
+        renderRecords();
+      }
+    }
+
+    function showScreen(target) {
+      [screenName, screenReady, screenTesting, screenResult].forEach(s => s.classList.add("hidden"));
+      target.classList.remove("hidden");
+    }
+
+    function resetToInitial() {
+      isTesting = false;
+      pendingResult = null;
+      playerNameInput.value = "";
+      nameError.classList.add("hidden");
+      showTab("quiz");
+      showScreen(screenName);
+      playerNameInput.focus();
+    }
+
+    function updatePoolNotice() {
+      const seenMap = loadSeenMap();
+      const seenIds = seenMap[currentPlayer] || [];
+      const remaining = QUESTION_BANK.length - seenIds.length;
+      if (seenIds.length > 0) {
+        poolNotice.textContent = `偵測到「${currentPlayer}」曾作答過 ${seenIds.length} 題，剩餘 ${remaining} 題不重複新題。`;
+        poolNotice.classList.remove("hidden");
+      } else {
+        poolNotice.classList.add("hidden");
+      }
+    }
+
+    function pickQuestionsForPlayer(player, count) {
+      const seenMap = loadSeenMap();
+      let seenIds = seenMap[player] || [];
+      let unseen = QUESTION_BANK.filter(item => !seenIds.includes(item.id));
+      let selected = [];
+
+      if (unseen.length >= count) {
+        selected = shuffle(unseen).slice(0, count);
+      } else {
+        // 先抽完剩餘未作答題目，再重置該姓名紀錄並補足題數
+        const firstPart = shuffle(unseen);
+        const needMore = count - firstPart.length;
+        const firstIds = firstPart.map(item => item.id);
+        const restPool = QUESTION_BANK.filter(item => !firstIds.includes(item.id));
+        const secondPart = shuffle(restPool).slice(0, needMore);
+        selected = firstPart.concat(secondPart);
+        seenIds = [];
+      }
+
+      const updatedSeen = Array.from(new Set(seenIds.concat(selected.map(item => item.id))));
+      seenMap[player] = updatedSeen;
+      saveSeenMap(seenMap);
+      return selected;
+    }
+
+    function renderQuestion() {
+      const item = currentQuestions[currentIndex];
+      const total = currentQuestions.length;
+      questionCounter.textContent = `${currentIndex + 1} / ${total}`;
+      progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
+      questionText.textContent = item.q;
+      btnAnsA.textContent = item.opt[0];
+      btnAnsB.textContent = item.opt[1];
+    }
+
+    function startQuiz(count) {
+      currentQuestions = pickQuestionsForPlayer(currentPlayer, count);
+      currentIndex = 0;
+      testingPlayer.textContent = currentPlayer;
+      isTesting = true;
+      showScreen(screenTesting);
+      renderQuestion();
+      startTime = performance.now();
+    }
+
+    function finishQuiz() {
+      elapsedMs = Math.round(performance.now() - startTime);
+      isTesting = false;
+      pendingResult = {
+        name: currentPlayer,
+        count: currentQuestions.length,
+        ms: elapsedMs,
+        date: new Date().toLocaleString("zh-TW", { hour12: false })
+      };
+
+      resultName.textContent = pendingResult.name;
+      resultCount.textContent = pendingResult.count;
+      resultTime.textContent = `${(pendingResult.ms / 1000).toFixed(3)} 秒`;
+      resultMs.textContent = `（共 ${pendingResult.ms.toLocaleString()} 毫秒）`;
+
+      btnSaveYes.disabled = false;
+      btnSaveNo.disabled = false;
+      btnSaveYes.classList.remove("hidden");
+      btnSaveNo.classList.remove("hidden");
+      saveQuestion.classList.remove("hidden");
+      discardNotice.classList.add("hidden");
+
+      showScreen(screenResult);
+    }
+
+    function handleAnswer() {
+      if (!isTesting) return;
+      if (currentIndex < currentQuestions.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function renderRecords() {
+      const list = loadRecords();
+      recordsCount.textContent = list.length;
+      recordsTbody.innerHTML = "";
+
+      if (list.length === 0) {
+        recordsEmpty.classList.remove("hidden");
+        return;
+      }
+
+      recordsEmpty.classList.add("hidden");
+      list.forEach((rec, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td><strong>${escapeHtml(rec.name)}</strong></td>
+          <td>${rec.count} 題</td>
+          <td>${(rec.ms / 1000).toFixed(3)} 秒 <span style="color:var(--text-muted);font-size:0.85em;">(${rec.ms.toLocaleString()} ms)</span></td>
+          <td style="color:var(--text-muted);font-size:0.88em;">${escapeHtml(rec.date)}</td>
+        `;
+        recordsTbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Event Listeners
+    tabQuiz.addEventListener("click", () => showTab("quiz"));
+    tabRecords.addEventListener("click", () => showTab("records"));
+
+    nameForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = playerNameInput.value.trim();
+      if (!val) {
+        nameError.classList.remove("hidden");
+        playerNameInput.focus();
+        return;
+      }
+      nameError.classList.add("hidden");
+      currentPlayer = val;
+      displayName.textContent = currentPlayer;
+      updatePoolNotice();
+      showScreen(screenReady);
+    });
+
+    document.getElementById("btn-change-name").addEventListener("click", () => {
+      showScreen(screenName);
+      playerNameInput.focus();
+    });
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const count = parseInt(btn.getAttribute("data-count"), 10);
+        startQuiz(count);
+      });
+    });
+
+    btnAnsA.addEventListener("click", handleAnswer);
+    btnAnsB.addEventListener("click", handleAnswer);
+
+    document.addEventListener("keydown", (e) => {
+      if (!isTesting) return;
+      if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
+        handleAnswer();
+      } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
+        handleAnswer();
+      }
+    });
+
+    btnSaveYes.addEventListener("click", () => {
+      if (!pendingResult) return;
+      const list = loadRecords();
+      list.unshift(pendingResult);
+      saveRecords(list);
+      pendingResult = null;
+      showTab("records");
+    });
+
+    btnSaveNo.addEventListener("click", () => {
+      pendingResult = null;
+      btnSaveYes.classList.add("hidden");
+      btnSaveNo.classList.add("hidden");
+      saveQuestion.classList.add("hidden");
+      discardNotice.classList.remove("hidden");
+    });
+
+    btnPlayAgainResult.addEventListener("click", resetToInitial);
+    btnPlayAgainTop.addEventListener("click", resetToInitial);
+
+    // Init
+    renderRecords();
+  </script>
+</body>
+</html>
